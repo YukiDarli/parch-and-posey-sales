@@ -1,28 +1,37 @@
-# Parch & Posey | What drove sales growth in 2016?
+# Parch & Posey | Sales and customer analysis
 
-**Hnin Darli** · Diploma in Business Analytics · Power BI, Power Query, DAX and SQL
+**Diploma in Business Analytics** · Project 3 · Data Visualization
 
-When annual sales more than doubled, how much came from accounts buying for the first time in the records? And did those buyers come back?
+**Completed 6 August 2023** · **Grade 45/50 (90%)**
 
-![Sales grew from $5.75 million in 2015 to $12.86 million in 2016. Accounts first observed in 2016 contributed $5.87 million of the increase.](./sales-growth.png)
+I built a four-page Power BI report for Parch & Posey, a paper retailer. The sales team wanted to understand which products sold best, how customer spending changed and which regions generated the most revenue.
 
-[Read the one-page brief](./Parch-and-Posey.pdf) · [Inspect the follow-up SQL](./account-growth.sql)
+The report covers **6,912 orders** from 4 December 2013 to 2 January 2017. Standard paper made up **52.7% of units sold** and **41.8% of revenue**. That difference is why the report compares both units and revenue.
 
-## What the sales team can learn
+[View the database diagram](#database-diagram) · [Explore the later SQL analysis](#what-drove-sales-growth-in-2016)
 
-- **Accounts first seen in 2016 generated 82.6% of net growth.** Those 200 accounts represented 45.6% of total 2016 sales. The distinction matters when deciding how much of next year's revenue might depend on bringing in more buyers.
-- **Existing customers also spent more.** Across the 117 accounts that bought in both years, sales rose 29.7%. Another 17 accounts that bought in 2015 recorded no sales in 2016.
-- **Early repeat buying stayed high.** Of the 120 accounts first seen from January through September 2016, 117 ordered again within 90 days (97.5%). The comparable figure in 2015 was 36 of 37 (97.3%). The small 2015 group makes the difference hard to interpret.
+## Original Power BI report
 
-**Recommendation.** Before expanding the acquisition budget, compare each region's first 90 days of gross profit per new account with the cost of acquiring that account. The order history supports the sales analysis. The budget decision also requires product costs and acquisition spending.
+| Page | What the sales team can see |
+| --- | --- |
+| 1. Overview | Total sales of $23.14 million across 3.68 million units, with the sales trend by year and revenue split by product. |
+| 2. Product Analysis | How standard, gloss and poster paper compare by sales value and share of units sold over time. |
+| 3. Accounts Analysis | How the top ten accounts performed against the previous year, with order quantities and sales growth. |
+| 4. Regional Performance | How sales varied across four regions and their representatives. The Northeast led with $7.74 million. |
 
-## Original Power BI project
+## Database diagram
 
-The four report pages explore overall sales, product mix, customer accounts and regional performance. Across the full data period, the Northeast led the four regions with $7.74 million in sales. Standard paper accounted for 52.7% of units and 41.8% of revenue.
+The course provided this entity relationship diagram (ERD) for the five PostgreSQL source tables.
 
-The Power Query steps connect to PostgreSQL, standardise column names, convert order timestamps to dates and build a calendar. The model links orders to accounts, sales representatives and regions. A separate web events table records account activity. An account can use several channels, so the analysis does not assign a sale to a channel based on an account match alone.
+![Parch & Posey ERD. Orders and web events link to accounts. Each account links to a sales representative and each representative to a region.](./erd.jpg)
 
-The model contains ten DAX measures. These three calculate revenue and compare it with the same period a year earlier.
+An account can have many orders and many web events. Joining the two on account ID alone could count the same order multiple times. The Power BI model keeps those tables separate and connects each to the accounts table.
+
+### Date dimension and DAX
+
+I used Power Query to standardise column names, convert order timestamps to dates and create a separate calendar table (`date_dim`) in Power BI. I linked its `Date` column to `orders[occurred_at]` so each selected period could be compared with the same period a year earlier.
+
+The report uses ten DAX measures. These three calculate sales, prior-year sales and percentage growth.
 
 ```dax
 Total Sales =
@@ -41,9 +50,20 @@ CALCULATE(
 DIVIDE([Total Sales] - [Last Year Sales], [Last Year Sales])
 ```
 
-## Follow-up analysis in SQL
+## What drove sales growth in 2016?
 
-The waterfall chart and purchase analysis extend the original report. The comparison uses two complete calendar years. The first and last years of the source data cover only part of a year.
+**Portfolio follow-up · December 2026**  
+The SQL analysis, waterfall chart and one-page brief extend the 2023 coursework. They use the same order history and compare 2015 with 2016, the last two complete calendar years available.
+
+![Sales grew from $5.75 million in 2015 to $12.86 million in 2016. Accounts first observed in 2016 contributed $5.87 million of the increase.](./sales-growth.png)
+
+[Read the one-page brief](./Parch-and-Posey.pdf) · [Inspect the follow-up SQL](./account-growth.sql)
+
+- **Accounts first seen in 2016 generated 82.6% of net growth.** Those 200 accounts represented 45.6% of total 2016 sales.
+- **Existing customers also spent more.** Across the 117 accounts that bought in both years, sales rose 29.7%. Another 17 accounts that bought in 2015 recorded no sales in 2016.
+- **Early repeat buying stayed high.** Of the 120 accounts first seen from January through September 2016, 117 ordered again within 90 days (97.5%). The comparable figure in 2015 was 36 of 37 (97.3%). The small 2015 group makes the difference hard to interpret.
+
+**Recommendation.** Before expanding the acquisition budget, compare each region's first 90 days of gross profit per new account with the cost of acquiring that account. The budget decision requires product costs and acquisition spending alongside sales data.
 
 | Account history | Accounts | 2015 sales | 2016 sales | Change |
 | --- | ---: | ---: | ---: | ---: |
@@ -61,7 +81,7 @@ The waterfall chart and purchase analysis extend the original report. The compar
 
 ### Try the SQL with sample data
 
-The original Power BI file contains account contacts and database connection details. This repository shares aggregate results and a separate [fictional example](./example-orders.sql) to demonstrate the calculations.
+The repository shares aggregate results and a separate [fictional example](./example-orders.sql) so the queries can be tested without access to the course database.
 
 Open a fresh SQLite database and run `example-orders.sql` followed by `account-growth.sql` in the same session. In the SQLite command line, from the project directory, run the following commands.
 
